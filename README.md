@@ -2,7 +2,8 @@
 
 一台在原版 1.17.1 上制造更新抑制器的机器。它让栈溢出正好落在 `PrimedTnt`（点燃的 TNT）的类初始化里，这个类从此报废，直到重启。之后任何通电的 TNT 收到更新都会抛出 `NoClassDefFoundError`（NCDFE），中断正在进行的更新。
 
-不需要模组。
+# PURE AI SLOP ALERRRRRRRRRRRRT
+# 所有文档均为 Claude Opus 5.6 编写
 
 ## 文件
 
