@@ -1,52 +1,55 @@
-# NCDFE Suppressor（1.17.1）
+# NCDFE Suppressor (1.17.1)
 
-一台在原版 1.17.1 上制造更新抑制器的机器。它让栈溢出正好落在 `PrimedTnt`（点燃的 TNT）的类初始化里，这个类从此报废，直到重启。之后任何通电的 TNT 收到更新都会抛出 `NoClassDefFoundError`（NCDFE），中断正在进行的更新。
+[中文](README_ZH.md)
+
+A machine that creates an update suppressor on vanilla 1.17.1. It makes a stack overflow land exactly inside the class initialization of `PrimedTnt` (lit TNT), which leaves that class broken until the server restarts. From then on, any powered TNT that receives an update throws `NoClassDefFoundError` (NCDFE) and cuts off the updates in progress.
 
 # PURE AI SLOP ALERRRRRRRRRRRRT
-# 所有文档均为 Claude Opus 5.6 编写
+# All documents were written by Claude Opus 5.6
 
-## 文件
+## Files
 
-| 文件 | 内容 |
+| File | Content |
 |---|---|
-| `NCDFE Suppressor.litematic` | 投影，1.17.1 格式，77×11×32，4,789 块 |
-| `使用说明.md` | 操作步骤和禁忌 |
-| `原理与测试.md` | 原理、结构、测试结果、适用版本 |
-| `depth_table.csv` | 深度表：读数对应的深度，以及每个深度要开的拉杆和起点 |
-| `depth.py` | 深度模拟程序 |
-| `example_1051.png` | 读数示例：深度 1051 时整片铁轨的样子 |
+| `NCDFE Suppressor.litematic` | Schematic in 1.17.1 format, 77×11×32, 4,789 blocks |
+| `USAGE_EN.md` | Operating steps and things to avoid |
+| `PRINCIPLES_AND_TESTS_EN.md` | How it works, structure, test results, versions |
+| `depth_table_en.csv` | Depth table: the depth for each reading, and the levers and start rail for each depth |
+| `depth.py` | Depth simulator |
+| `example_1051.png` | Reading example: the rail sheet at depth 1051 |
 
-投影里有两部分，坐标都是投影内坐标，x 向东，y 向上，z 向南，从 0 开始：
+`depth_table.csv` is the same table with a Chinese header. `depth.py` reads that one, so keep both.
 
-| 部分 | 范围 | 作用 |
+The schematic has two parts. All coordinates are schematic coordinates starting from 0: x east, y up, z south.
+
+| Part | Range | Purpose |
 |---|---|---|
-| 触发机 | x 0–67，4,713 块 | 让 `PrimedTnt` 报废，每次开服用一次 |
-| 抑制器链 | x 72–75，76 块 | 报废后使用：27 根铁轨，碰任意一根就中断更新，自动复位 |
+| Trigger machine | x 0–67, 4,713 blocks | Breaks `PrimedTnt`; used once per server start |
+| Suppressor chain | x 72–75, 76 blocks | Used afterwards: 27 rails, updating any of them cuts off the update, resets itself |
 
-## 使用前要知道
+## Before you use it
 
-- **先备份存档。** 触发机的正式测试里，12 次启动有 4 次崩服。
-- **报废之前，抑制器链上不要有 TNT**，否则一碰就点燃。投影里带着这块 TNT，处理方法见 `使用说明.md`。
-- 只在 1.17.1 上测过。1.19 起这台机器不能用。
+- **Back up the world first.** In the formal tests of the trigger machine, 4 of 12 server starts ended in a crash.
+- **Keep TNT off the suppressor chain until the class is broken**, or the first touch ignites it. The schematic includes this TNT; see `USAGE_EN.md` for what to do.
+- Tested on 1.17.1 only. The machine does not work on 1.19 or later.
 
-## 深度表
+## Depth table
 
-表头依次是：深度、最后熄灭的铁轨、它的坐标、打开的拉杆、触发起点、起点坐标。
+The columns are: depth, last rail to go dark, its coordinates, levers to set, start rail, start coordinates.
 
-- 940–1440 的 501 个深度都能触发。1441–1456 只供读数，标为“超出范围”。
-- “打开的拉杆”是 1–5 号里要放下红石块的那几根，其余收起。“全关”是五根都收起。
-- 文件编码是 UTF-8。表格软件里出现乱码时，导入时选 UTF-8。
+- All 501 depths from 940 to 1440 can be fired. 1441–1456 are for reading only and are marked `out of range`.
+- `levers` lists the levers, out of 1–5, whose redstone blocks must be lowered. Leave the others raised. `none` means all five are raised.
 
-## 深度模拟程序
+## Depth simulator
 
-需要 Python 3 和 litemapy（用 0.11.0b0 测过）。程序直接读同目录的投影，只读不写。
+Requires Python 3 and litemapy (tested with 0.11.0b0). It reads the schematic in the same folder and never writes to it.
 
-| 命令 | 作用 |
+| Command | Purpose |
 |---|---|
-| `python depth.py read F3-24` | 由最后熄灭的铁轨查深度 |
-| `python depth.py show 1051` | 画出这个深度下哪些铁轨亮、哪些灭 |
-| `python depth.py fire B5-06 5` | 从这个起点触发、开这些拉杆时的深度 |
-| `python depth.py check` | 复算整张深度表 |
-| `python depth.py cover` | 统计能凑出多少种深度 |
+| `python depth.py read F3-24` | Depth for the last rail that went dark |
+| `python depth.py show 1051` | Draw which rails are lit and dark at this depth |
+| `python depth.py fire B5-06 5` | Depth when fired from this start rail with these levers |
+| `python depth.py check` | Recompute the whole depth table |
+| `python depth.py cover` | Count the depths that can be reached |
 
-`check` 的结果是 517 行全部一致。`cover` 的结果是：54 个起点，不用拉杆有 45 种深度，用拉杆 501 种全部凑得出来。
+`check` finds all 517 rows consistent. `cover` reports 54 start rails, 45 depths without levers, and all 501 depths with levers.
